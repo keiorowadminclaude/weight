@@ -12,6 +12,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;padding-bottom:96px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 [hidden]{display:none!important}
+html,button,input,label{touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid #5b8cff;outline-offset:2px}
 .w{max-width:560px;margin:0 auto;padding:0 12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -76,11 +77,11 @@ button:focus-visible,input:focus-visible{outline:3px solid #5b8cff;outline-offse
 .step{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:8px;align-items:center;margin-bottom:8px}
 .step button{height:60px;border-radius:14px;background:var(--soft);font-size:28px;font-weight:700;border:1px solid var(--line)}
 .step button:active{transform:scale(.96)}
-.val{display:flex;align-items:baseline;justify-content:center;gap:4px;background:var(--soft);border-radius:14px;height:60px;border:1px solid var(--line)}
-.val input{width:100%;max-width:120px;border:0;background:none;color:var(--ink);font-family:inherit;font-size:32px;font-weight:800;line-height:1;text-align:right;font-variant-numeric:tabular-nums;padding:0}
+.val{position:relative;display:flex;align-items:center;justify-content:center;background:var(--soft);border-radius:14px;height:60px;border:1px solid var(--line)}
+.val input{width:100%;height:100%;border:0;background:none;color:var(--ink);font-family:inherit;font-size:32px;font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums;padding:0 40px;margin:0;-webkit-appearance:none;appearance:none;border-radius:14px}
 .val input:focus{outline:none}
 .val:focus-within{outline:3px solid #5b8cff}
-.val span{font-size:15px;color:var(--mute);width:2.6em}
+.val span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--mute);pointer-events:none}
 .rec{width:100%;height:62px;border-radius:16px;background:var(--red);color:#fff;font-size:19px;font-weight:800;margin-top:4px}
 .rec:active{transform:scale(.98)}
 .cf{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
@@ -133,13 +134,13 @@ const EX=[
 {no:1,n:'フロントスクワット',s:[4,3],r:[12,14],step:2.5,inc:5},
 {no:2,n:'ブルガリアンランジ',s:[3,3],r:[10,12],step:1,inc:4},
 {no:3,n:'デッドリフト',s:[4,3],r:[10,12],step:2.5,inc:5},
-{no:4,n:'腸腰筋',s:[3,2],r:[10,12],step:1,inc:0},
-{no:5.1,g:5,lab:'5①',n:'コア①クランチ',s:[3,3],r:[15,20],step:1,inc:0},
-{no:5.2,g:5,lab:'5②',n:'コア②ジャックナイフ',s:[3,3],r:[15,20],step:1,inc:0},
-{no:5.3,g:5,lab:'5③',n:'コア③サイド',s:[3,3],r:[15,20],step:1,inc:0},
+{no:4,n:'腸腰筋',s:[3,2],r:[10,12],step:1.25,inc:0},
+{no:5.1,g:5,lab:'5①',n:'コア①クランチ',s:[3,3],r:[15,20],step:1.25,inc:0},
+{no:5.2,g:5,lab:'5②',n:'コア②ジャックナイフ',s:[3,3],r:[15,20],step:1.25,inc:0},
+{no:5.3,g:5,lab:'5③',n:'コア③サイド',s:[3,3],r:[15,20],step:1.25,inc:0},
 {no:6,n:'芋虫',s:[3,3],r:[12,14],step:1,inc:0},
 {no:7,n:'グッドモーニング',s:[3,2],r:[10,12],step:2.5,inc:5},
-{no:8,n:'ペンドレイロー',s:[4,3],r:[12,14],step:1,inc:2},
+{no:8,n:'ペンドレイロー',s:[4,3],r:[12,14],step:2.5,inc:2},
 {no:9,n:'オーバーヘッドロウ',s:[3,3],r:[10,12],step:1,inc:2},
 {no:10,n:'ダンベルロー',s:[4,3],r:[12,14],step:1,inc:2},
 {no:11,n:'ダンベルプレス',s:[3,2],r:[10,12],step:1,inc:2}];
@@ -237,8 +238,8 @@ if(a==='open'){go(+b.dataset.no);return}
 if(a==='close'){st.cur=0;st.draft=null;render();return}
 if(!e)return;
 const d=draft(e);
-if(a==='w-'){d.w=Math.max(0,Math.round((+d.w-e.step)*10)/10);render()}
-if(a==='w+'){d.w=Math.round((+d.w+e.step)*10)/10;render()}
+if(a==='w-'){d.w=Math.max(0,Math.round((+d.w-e.step)*100)/100);render()}
+if(a==='w+'){d.w=Math.round((+d.w+e.step)*100)/100;render()}
 if(a==='r-'){d.r=Math.max(0,+d.r-1);render()}
 if(a==='r+'){d.r=+d.r+1;render()}
 if(a==='del'){x.sets.splice(+b.dataset.i,1);x.more=false;st.draft=null;render()}
