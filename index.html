@@ -156,7 +156,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const API_URL='https://script.google.com/macros/s/AKfycbwtaPu_BCRS5J57wPAM46GDhSM8_BYO-UbiovDzxHts1IZLWMPfUVaVYFRy-oNrU2U/exec';
 const GS=!!(window.google&&google.script&&google.script.run);
-const LIVE=GS||(location.protocol==='https:'&&!/claude/.test(location.hostname));
+const LIVE=GS||/\.github\.io$/.test(location.hostname);
 
 const demo={
 async getRoster(){return[{id:'139-901',ki:139,name:'サンプル太郎'},{id:'140-901',ki:140,name:'サンプル次郎'}]},
@@ -173,7 +173,8 @@ const fresh=o=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7
 let st=LS.get(K,null)||fresh();
 if(st.sent&&st.date!==today())st=fresh(st);
 let last={sets:{},dates:{}},armed=0;
-const me=LS.get(KM,null);if(!st.name&&me){st.name=me.name;st.mid=me.mid}
+if(LIVE&&/-9\d\d$/.test(st.mid||'')){st.name='';st.mid=''}
+let me=LS.get(KM,null);if(LIVE&&me&&/-9\d\d$/.test(me.mid||''))me=null;if(!st.name&&me){st.name=me.name;st.mid=me.mid}
 
 const tgt=e=>e.s[st.day==='強'?0:1];
 const xs=no=>st.ex[no]||(st.ex[no]={sets:[],skip:false});
