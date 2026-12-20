@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>筋トレ記録</title>
+<meta name="claude:search" content="ボート部の筋肥大メニュー11種目を、トレーニング中にスマホで素早く記録するアプリ。種目ごとに重さと回数をボタンで入力して1セットずつ記録し、全種目が終わると自動で提出される。前回の記録と、重さを上げる目安も表示する。ワークアウトログ、筋トレ記録シート。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f6,#0c1220);--card:light-dark(#fff,#172033);--ink:light-dark(#0f1a2e,#eef2f8);--mute:light-dark(#5d6880,#9aa6bd);--line:light-dark(#dbe1ea,#2a3550);--navy:#0b2a5b;--red:#d7263d;--ok:light-dark(#1d7a46,#4cc98a);--soft:light-dark(#f4f6fa,#111a2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;padding-bottom:96px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+button:focus-visible,input:focus-visible{outline:3px solid #5b8cff;outline-offset:2px}
+.w{max-width:560px;margin:0 auto;padding:0 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;padding:10px 0 12px}
+.r1{display:flex;align-items:center;gap:8px}
+.who{font-weight:800;font-size:20px;min-height:44px;padding:0 4px;display:flex;align-items:center;gap:6px;flex:1;text-align:left}
+.who small{font-weight:400;font-size:12px;opacity:.7}
+.top input[type=date]{background:#ffffff1f;color:#fff;border:0;border-radius:10px;font:inherit;font-size:16px;padding:8px 10px;min-height:44px;color-scheme:dark}
+.r2{display:flex;align-items:center;gap:10px;margin-top:8px}
+.seg{display:flex;background:#ffffff1f;border-radius:12px;padding:3px}
+.seg button{min-width:58px;min-height:40px;border-radius:9px;font-weight:700;color:#ffffffb3}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.prog{flex:1;display:flex;align-items:center;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{flex:1;height:8px;background:#ffffff2e;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .3s}
+.demo{background:#fff3cd;color:#5c4400;font-size:13px;padding:7px 12px;text-align:center}
+.pend{background:var(--red);color:#fff;font-size:14px;padding:8px 12px;display:flex;justify-content:center;align-items:center;gap:10px}
+.pend button{background:#fff;color:var(--red);border-radius:8px;padding:4px 12px;font-weight:700;min-height:36px}
+</style>
+<div class="top"><div class="w">
+<div class="r1">
+<button class="who" id="who"></button>
+<input type="date" id="date" aria-label="日付">
+</div>
+<div class="r2">
+<div class="seg" id="seg"><button data-d="強">強</button><button data-d="弱">弱</button></div>
+<div class="prog"><div class="bar"><i id="bar"></i></div><span id="cnt">0/11</span></div>
+</div>
+</div></div>
+<div class="demo" id="demo" hidden>プレビュー版：記録はこの端末にだけ保存され、スプレッドシートには送られません。前回の記録はサンプルです。</div>
+<div class="pend" id="pend" hidden><span id="pendT"></span><button id="pendB">再送</button></div>
+
+<style>
+#list{display:grid;gap:8px;padding:12px 0}
+.row{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border-radius:14px;padding:12px 14px;min-height:58px;text-align:left;border:1px solid var(--line)}
+.no{width:28px;height:28px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.nm{font-weight:700;flex:1;line-height:1.3}
+.st{font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.row.done{opacity:.75}
+.row.done .no{background:var(--ok);color:#fff}
+.row.skip .nm{text-decoration:line-through;color:var(--mute)}
+.card{background:var(--card);border-radius:18px;border:2px solid var(--navy);padding:14px;box-shadow:0 6px 20px #0b2a5b22}
+:root[data-theme=dark] .card{border-color:#5b8cff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card{border-color:#5b8cff}}
+.ch{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:0;min-height:44px}
+.ch .cl{color:var(--mute);font-size:14px}
+.ch .no{background:var(--navy);color:#fff}
+.no{width:auto;min-width:28px;padding:0 4px;border-radius:99px}
+.ch h2{margin:0;font-size:20px;line-height:1.25;flex:1}
+.tg{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.prev{margin:6px 0 0;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.prev b{color:var(--red)}
+.sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sets button{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:0 12px;min-height:36px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.sets i{font-style:normal;color:var(--mute);font-size:12px;margin-left:4px}
+.ent{margin-top:10px}
+.step{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:8px;align-items:center;margin-bottom:8px}
+.step button{height:60px;border-radius:14px;background:var(--soft);font-size:28px;font-weight:700;border:1px solid var(--line)}
+.step button:active{transform:scale(.96)}
+.val{display:flex;align-items:baseline;justify-content:center;gap:4px;background:var(--soft);border-radius:14px;height:60px;border:1px solid var(--line)}
+.val input{width:100%;max-width:120px;border:0;background:none;color:var(--ink);font-family:inherit;font-size:32px;font-weight:800;line-height:1;text-align:right;font-variant-numeric:tabular-nums;padding:0}
+.val input:focus{outline:none}
+.val:focus-within{outline:3px solid #5b8cff}
+.val span{font-size:15px;color:var(--mute);width:2.6em}
+.rec{width:100%;height:62px;border-radius:16px;background:var(--red);color:#fff;font-size:19px;font-weight:800;margin-top:4px}
+.rec:active{transform:scale(.98)}
+.cf{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.cf button{min-height:44px;color:var(--mute);font-size:14px;padding:0 6px}
+.cf .nx{color:var(--navy);font-weight:800}
+:root[data-theme=dark] .cf .nx{color:#8fb0ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cf .nx{color:#8fb0ff}}
+</style>
+<style>
+.rules{font-size:12px;line-height:1.5;color:var(--mute);padding:8px 0 0}
+.rules p{margin:0}
+.rules b{color:var(--red)}
+</style>
+<div class="w rules"><p><b>常にポジティブに！</b></p><p>①常にローイングを意識してトレーニングをすること。フォームと可動域を守ること。</p><p>②下半身メニューはハムとケツのテンションを保ち実施すること。股関節からの動き出しを覚える。</p><p>③ロー系は、小指から中指で引いて、肩を上げない。</p><p>④同じ重さで2セットできたら、次回は必ず重さを上げる。上半身2kg、下半身4〜5kg</p></div>
+<main class="w" id="list"></main>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);z-index:4}
+.dock button{display:block;width:100%;max-width:536px;margin:0 auto;height:52px;border-radius:14px;background:var(--navy);color:#fff;font-weight:800;font-size:16px}
+.dock button.warn{background:var(--red)}
+.ov{position:fixed;inset:0;background:#0b2a5bcc;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sh h3{margin:0 0 12px;font-size:20px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.gen{font-size:13px;font-weight:800;color:var(--mute);margin:14px 0 6px}
+.names button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.names button{min-height:48px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-weight:700}
+.nin{display:flex;gap:8px}
+.nin input{flex:1;font:inherit;font-size:16px;padding:0 12px;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.nin button,.big{min-height:50px;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;padding:0 18px}
+.big{width:100%;margin-top:10px}
+.big.sub{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.ok{width:72px;height:72px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:38px;margin:4px auto 10px}
+.ok.ng{background:var(--red)}
+.sum{list-style:none;margin:10px 0;padding:0;font-size:14px}
+.sum li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.sum li span{flex:none;width:9em;font-weight:700}
+.sum li em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.ctr{text-align:center;margin:0 0 6px}
+.toast{position:fixed;left:50%;top:120px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+</style>
+<div class="dock" id="dock" hidden><button id="dockB"></button></div>
+<div class="ov" id="ov" hidden><div class="sh" id="sh"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const EX=[
+{no:1,n:'フロントスクワット',s:[4,3],r:[12,14],step:2.5,inc:5},
+{no:2,n:'ブルガリアンランジ',s:[3,3],r:[10,12],step:1,inc:4},
+{no:3,n:'デッドリフト',s:[4,3],r:[10,12],step:2.5,inc:5},
+{no:4,n:'腸腰筋',s:[3,2],r:[10,12],step:1,inc:0},
+{no:5.1,g:5,lab:'5①',n:'コア①クランチ',s:[3,3],r:[15,20],step:1,inc:0},
+{no:5.2,g:5,lab:'5②',n:'コア②ジャックナイフ',s:[3,3],r:[15,20],step:1,inc:0},
+{no:5.3,g:5,lab:'5③',n:'コア③サイド',s:[3,3],r:[15,20],step:1,inc:0},
+{no:6,n:'芋虫',s:[3,3],r:[12,14],step:1,inc:0},
+{no:7,n:'グッドモーニング',s:[3,2],r:[10,12],step:2.5,inc:5},
+{no:8,n:'ペンドレイロー',s:[4,3],r:[12,14],step:1,inc:2},
+{no:9,n:'オーバーヘッドロウ',s:[3,3],r:[10,12],step:1,inc:2},
+{no:10,n:'ダンベルロー',s:[4,3],r:[12,14],step:1,inc:2},
+{no:11,n:'ダンベルプレス',s:[3,2],r:[10,12],step:1,inc:2}];
+EX.forEach(e=>{e.g=e.g||e.no;e.lab=e.lab||String(e.no)});
+const G=[...new Set(EX.map(e=>e.g))];
+const ROSTER={};
+const KM='kintore.me',KR='kintore.roster';
+let roster=LS0('kintore.roster')||Object.entries(ROSTER).flatMap(([k,l])=>l.map(([id,name])=>({id,ki:+k,name})));
+function LS0(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+const K='kintore.v1',KP='kintore.pending';
+const $=i=>document.getElementById(i);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const API_URL='https://script.google.com/macros/s/AKfycbwtaPu_BCRS5J57wPAM46GDhSM8_BYO-UbiovDzxHts1IZLWMPfUVaVYFRy-oNrU2U/exec';
+const GS=!!(window.google&&google.script&&google.script.run);
+const LIVE=GS||(location.protocol==='https:'&&!/claude/.test(location.hostname));
+
+const demo={
+async getRoster(){return[{id:'139-901',ki:139,name:'サンプル太郎'},{id:'140-901',ki:140,name:'サンプル次郎'}]},
+async getLast(mid,name,ex){
+const recs=LS.get('kintore.demo',[]),sets={},dates={};
+for(let i=recs.length-1;i>=0;i--){const p=recs[i];if((mid?p.mid!==mid:p.name!==name)||p.id===ex)continue;p.items.forEach(it=>{if(!sets[it.no]){sets[it.no]=it.sets;dates[it.no]=p.date}})}
+if(!sets[1]){sets[1]=[{w:60,r:14},{w:60,r:14},{w:60,r:13},{w:60,r:12}];dates[1]='2026-12-17'}
+if(!sets[8]){sets[8]=[{w:40,r:14},{w:40,r:12},{w:40,r:12},{w:40,r:11}];dates[8]='2026-12-17'}
+return{sets,dates}},
+async submit(p){const recs=LS.get('kintore.demo',[]).filter(x=>x.id!==p.id);recs.push(p);LS.set('kintore.demo',recs);return{ok:true}}};
+const api=(fn,...a)=>GS?new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a)):LIVE?fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);return j.result}):demo[fn](...a);
+
+const fresh=o=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),date:today(),day:o?.day||'強',name:o?.name||'',mid:o?.mid||'',ex:{},cur:1,sent:false,draft:null});
+let st=LS.get(K,null)||fresh();
+if(st.sent&&st.date!==today())st=fresh(st);
+let last={sets:{},dates:{}},armed=0;
+const me=LS.get(KM,null);if(!st.name&&me){st.name=me.name;st.mid=me.mid}
+
+const tgt=e=>e.s[st.day==='強'?0:1];
+const xs=no=>st.ex[no]||(st.ex[no]={sets:[],skip:false});
+const done=e=>xs(e.no).skip||xs(e.no).sets.length>=tgt(e);
+const nDone=()=>G.filter(g=>EX.filter(e=>e.g===g).every(done)).length;
+const any=()=>EX.some(e=>xs(e.no).sets.length);
+const fw=w=>+w?(+w)+'kg':'自重';
+const md=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8,10)):'';
+function sug(e){
+if(!e.inc)return null;const L=last.sets[e.no];if(!L||!L.length)return null;
+const mx=Math.max(...L.map(x=>+x.w||0));if(!mx)return null;
+return L.filter(x=>+x.w===mx&&+x.r>=e.r[0]).length>=2?mx+e.inc:null}
+function draft(e){
+if(st.draft&&st.draft.no===e.no)return st.draft;
+const S=xs(e.no).sets,L=last.sets[e.no]||[],g=sug(e);
+let w=S.length?S[S.length-1].w:(g??(L[0]?+L[0].w:0)),r=S.length?S[S.length-1].r:e.r[0];
+if(!S.length&&!g&&L[0])r=+L[0].r||e.r[0];
+return st.draft={no:e.no,w,r}}
+
+function card(e){
+const x=xs(e.no),S=x.sets,t=tgt(e),L=last.sets[e.no],g=sug(e),d=draft(e),full=S.length>=t;
+let h=`<section class="card"><button class="ch" data-a="close" aria-label="${esc(e.n)}を閉じる"><span class="no">${e.lab}</span><h2>${esc(e.n)}</h2><span class="tg">${t}×${e.r[0]}–${e.r[1]}</span></button>`;
+if(L&&L.length)h+=`<div class="prev">前回 ${L.map(s=>fw(s.w).replace('kg','')+'×'+s.r).join(' / ')}${g?` <b>→ ${g}kg</b>`:''}</div>`;
+if(S.length)h+=`<div class="sets">${S.map((s,i)=>`<button data-a="del" data-i="${i}" aria-label="${i+1}セット目を消す">${fw(s.w).replace('kg','')}×${s.r} <i>✕</i></button>`).join('')}</div>`;
+if(!full||x.more){const k=S.length+1;
+h+=`<div class="ent">
+<div class="step"><button data-a="w-" aria-label="重さを減らす">−</button><label class="val"><input id="iw" inputmode="decimal" value="${d.w}" aria-label="重さ"><span>${+d.w?'kg':'自重'}</span></label><button data-a="w+" aria-label="重さを増やす">＋</button></div>
+<div class="step"><button data-a="r-" aria-label="回数を減らす">−</button><label class="val"><input id="ir" inputmode="numeric" value="${d.r}" aria-label="回数"><span>回</span></label><button data-a="r+" aria-label="回数を増やす">＋</button></div>
+<button class="rec" data-a="rec">記録　${k}/${t}</button></div>`}
+h+=`<div class="cf">`;
+h+=full&&!x.more?`<button data-a="more">＋セット追加</button>`:`<button data-a="skip">今日はやらない</button>`;
+h+=`<button class="nx" data-a="next">次の種目 →</button></div></section>`;
+return h}
+function row(e){
+const x=xs(e.no),S=x.sets,t=tgt(e);
+const s=x.skip?'やらない':S.length?`${S.length}/${t} · ${fw(S[S.length-1].w)}`:`${t}セット`;
+return`<button class="row ${done(e)?'done':''} ${x.skip?'skip':''}" data-a="open" data-no="${e.no}"><span class="no">${done(e)&&!x.skip?'✓':e.lab}</span><span class="nm">${esc(e.n)}</span><span class="st">${s}</span></button>`}
+
+function render(){
+$('who').innerHTML=st.name?esc(st.name)+' <small>変更</small>':'名前を選ぶ <small>▼</small>';
+$('date').value=st.date;
+document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===st.day));
+const n=nDone();$('cnt').textContent=n+'/'+G.length;$('bar').style.width=(n/G.length*100)+'%';
+$('list').innerHTML=EX.map(e=>e.no===st.cur?card(e):row(e)).join('');
+const dk=$('dock'),b=$('dockB');
+if(st.sent){dk.hidden=false;b.className='';b.textContent='修正を提出する'}
+else if(any()&&n<G.length){dk.hidden=false;b.className=armed?'warn':'';b.textContent=armed?'もう一度押すと提出':'途中で提出する'}
+else dk.hidden=true;
+const P=LS.get(KP,[]);$('pend').hidden=!P.length;$('pendT').textContent=`未送信の記録が${P.length}件あります`;
+save()}
+function save(){LS.set(K,st);window.claude?.hot?.snapshot?.(()=>st)}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1400)}
+function go(no){st.cur=no;st.draft=null;render();requestAnimationFrame(()=>document.querySelector('.card')?.scrollIntoView({behavior:'smooth',block:'center'}))}
+function nextOpen(e){const i=EX.indexOf(e)+1,o=[...EX.slice(i),...EX.slice(0,i)];return o.find(x=>!done(x))}
+
+$('list').addEventListener('click',ev=>{
+const b=ev.target.closest('button');if(!b)return;
+const a=b.dataset.a,e=EX.find(x=>x.no===st.cur),x=e&&xs(e.no);
+if(a==='open'){go(+b.dataset.no);return}
+if(a==='close'){st.cur=0;st.draft=null;render();return}
+if(!e)return;
+const d=draft(e);
+if(a==='w-'){d.w=Math.max(0,Math.round((+d.w-e.step)*10)/10);render()}
+if(a==='w+'){d.w=Math.round((+d.w+e.step)*10)/10;render()}
+if(a==='r-'){d.r=Math.max(0,+d.r-1);render()}
+if(a==='r+'){d.r=+d.r+1;render()}
+if(a==='del'){x.sets.splice(+b.dataset.i,1);x.more=false;st.draft=null;render()}
+if(a==='skip'){x.skip=true;advance(e);return}
+if(a==='more'){x.more=true;st.draft=null;render()}
+if(a==='next'){const n=nextOpen(e);go(n?n.no:EX[(EX.indexOf(e)+1)%EX.length].no)}
+if(a==='rec'){
+x.sets.push({w:+d.w||0,r:+d.r||0});x.skip=false;x.more=false;st.draft=null;navigator.vibrate?.(30);
+if(x.sets.length>=tgt(e))advance(e);else{toast(`${x.sets.length}セット目 記録`);render()}}
+});
+function advance(e){
+const n=nextOpen(e);
+if(!n){st.cur=0;render();submit();return}
+toast('次：'+n.n.replace(/（.*/,''));go(n.no)}
+$('list').addEventListener('input',ev=>{
+const e=EX.find(x=>x.no===st.cur);if(!e)return;const d=draft(e),v=ev.target.value.replace(/[^\d.]/g,'');
+if(ev.target.id==='iw')d.w=v===''?0:+v;if(ev.target.id==='ir')d.r=v===''?0:+v;save()});
+$('list').addEventListener('focusin',ev=>{if(ev.target.tagName==='INPUT')setTimeout(()=>ev.target.select(),0)});
+
+$('seg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){st.day=b.dataset.d;st.draft=null;render()}});
+$('date').addEventListener('change',ev=>{st.date=ev.target.value||today();render()});
+$('who').addEventListener('click',()=>pickName());
+$('dockB').addEventListener('click',()=>{
+if(st.sent||armed){armed=0;submit();return}
+armed=1;render();setTimeout(()=>{armed=0;render()},3000)});
+$('pendB').addEventListener('click',()=>flush(true));
+addEventListener('online',()=>flush());
+
+function sheet(h){$('sh').innerHTML=h;$('ov').hidden=false}
+function close(){$('ov').hidden=true}
+function pickName(then){
+sheet(`<h3>名前を選ぶ</h3>${[...new Set(roster.map(m=>m.ki))].sort((a,b)=>b-a).map(k=>`<div class="gen">${k?esc(k)+'期':'その他'}</div><div class="names">${roster.filter(m=>m.ki===k).map(({id,name:n})=>`<button data-m="${esc(id)}" data-n="${esc(n)}" aria-pressed="${id===st.mid}">${esc(n)}</button>`).join('')}</div>`).join('')}
+<div class="gen">名簿にない人</div><div class="nin"><input id="nm" placeholder="名前を入力" value="${st.mid?'':esc(st.name)}" autocomplete="name"><button id="nmOk">決定</button></div>`);
+const set=(n,m)=>{n=n.trim();if(!n)return;const ch=n!==st.name||m!==st.mid;st.name=n;st.mid=m;LS.set(KM,{name:n,mid:m});close();render();if(ch)loadLast();then&&then()};
+$('sh').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>set(b.dataset.n,b.dataset.m));
+$('nmOk').onclick=()=>set($('nm').value,'')}
+$('ov').addEventListener('click',ev=>{if(ev.target.id==='ov'&&!$('sh').querySelector('.ok'))close()});
+
+function payload(){return{id:st.id,date:st.date,name:st.name,mid:st.mid||'',day:st.day,items:EX.map(e=>({no:e.no,name:e.n,sets:xs(e.no).sets})).filter(i=>i.sets.length)}}
+function summary(){return`<ul class="sum">${EX.map(e=>{const x=xs(e.no);return`<li><span>${esc(e.n.replace(/（.*/,''))}</span><em>${x.skip?'やらない':x.sets.length?x.sets.map(s=>fw(s.w).replace('kg','')+'×'+s.r).join(', '):'—'}</em></li>`}).join('')}</ul>`}
+async function submit(){
+if(!st.name){pickName(submit);return}
+const p=payload();
+sheet(`<div class="ctr"><b>送信中…</b></div>`);
+try{const r=await api('submit',p);if(!r||!r.ok)throw 0;
+st.sent=true;dropPending(p.id);render();
+sheet(`<div class="ok">✓</div><h3 class="ctr">提出しました</h3><p class="ctr" style="color:var(--mute);font-size:14px">${esc(st.name)}・${md(st.date)}・${st.day}</p>${summary()}<button class="big" id="nw">新しく記録を始める</button><button class="big sub" id="fx">修正する</button>`)}
+catch(err){
+const P=LS.get(KP,[]).filter(x=>x.id!==p.id);P.push(p);LS.set(KP,P);st.sent=true;render();
+sheet(`<div class="ok ng">!</div><h3 class="ctr">まだ送れていません</h3><p class="ctr" style="font-size:14px;color:var(--mute)">記録はこの端末に保存しました。電波が戻ったら自動で送ります。</p><button class="big" id="rt">もう一度送る</button><button class="big sub" id="nw">新しく記録を始める</button>`);
+$('rt').onclick=()=>flush(true)}
+$('nw')&&($('nw').onclick=()=>{st=fresh(st);close();render();loadLast()});
+$('fx')&&($('fx').onclick=()=>{close();st.cur=1;render()})}
+function dropPending(id){LS.set(KP,LS.get(KP,[]).filter(x=>x.id!==id))}
+async function flush(loud){
+const P=LS.get(KP,[]);let ok=0;
+for(const p of P){try{const r=await api('submit',p);if(r&&r.ok){dropPending(p.id);ok++}}catch(e){}}
+if(loud){close();toast(ok?`${ok}件 送信しました`:'まだ送れません')}
+render()}
+async function loadLast(){
+if(!st.name)return;
+const ck='kintore.last.'+(st.mid||st.name);last=LS.get(ck,{sets:{},dates:{}});st.draft=null;render();
+try{last=await api('getLast',st.mid||'',st.name,st.id);LS.set(ck,last);st.draft=null;render()}catch(e){}}
+
+function start(d){
+const r0=api('getRoster').then(r=>{if(Array.isArray(r)&&r.length){roster=r;LS.set(KR,r)}}).catch(()=>{});
+if(d&&d.id)st=d;
+$('demo').hidden=LIVE;render();
+if(!st.name)(roster.length?Promise.resolve():r0).then(()=>{if(!st.name)pickName()});
+loadLast();flush()}
+const hot=window.claude?.hot;
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
