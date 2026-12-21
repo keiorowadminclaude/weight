@@ -132,7 +132,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #5b8cff;outline-offse
 {
 const EX=[
 {no:1,n:'フロントスクワット',s:[4,3],r:[12,14],step:2.5,inc:5},
-{no:2,n:'ブルガリアンランジ',s:[3,3],r:[10,12],step:1,inc:4},
+{no:2,n:'ブルガリアンランジ',s:[3,3],r:[10,12],step:1,up:[20,2.5],inc:4},
 {no:3,n:'デッドリフト',s:[4,3],r:[10,12],step:2.5,inc:5},
 {no:4,n:'腸腰筋',s:[3,2],r:[10,12],step:1.25,inc:0},
 {no:5.1,g:5,lab:'5①',n:'コア①クランチ',s:[3,3],r:[15,20],step:1.25,inc:0},
@@ -142,8 +142,8 @@ const EX=[
 {no:7,n:'グッドモーニング',s:[3,2],r:[10,12],step:2.5,inc:5},
 {no:8,n:'ペンドレイロー',s:[4,3],r:[12,14],step:2.5,inc:2},
 {no:9,n:'オーバーヘッドロウ',s:[3,3],r:[10,12],step:1,inc:2},
-{no:10,n:'ダンベルロー',s:[4,3],r:[12,14],step:1,inc:2},
-{no:11,n:'ダンベルプレス',s:[3,2],r:[10,12],step:1,inc:2}];
+{no:10,n:'ダンベルロー',s:[4,3],r:[12,14],step:1,up:[10,2.5],inc:2},
+{no:11,n:'ダンベルプレス',s:[3,2],r:[10,12],step:1,up:[20,2.5],inc:2}];
 EX.forEach(e=>{e.g=e.g||e.no;e.lab=e.lab||String(e.no)});
 const G=[...new Set(EX.map(e=>e.g))];
 const ROSTER={};
@@ -229,6 +229,11 @@ save()}
 function save(){LS.set(K,st);window.claude?.hot?.snapshot?.(()=>st)}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1400)}
 function go(no){st.cur=no;st.draft=null;render();requestAnimationFrame(()=>document.querySelector('.card')?.scrollIntoView({behavior:'smooth',block:'center'}))}
+function wstep(e,w,dir){
+let n;
+if(!e.up)n=w+dir*e.step;
+else{const[lim,big]=e.up;n=dir>0?(w<lim?Math.min(lim,w+e.step):w+big):(w>lim?Math.max(lim,w-big):w-e.step)}
+return Math.max(0,Math.round(n*100)/100)}
 function nextOpen(e){const i=EX.indexOf(e)+1,o=[...EX.slice(i),...EX.slice(0,i)];return o.find(x=>!done(x))}
 
 $('list').addEventListener('click',ev=>{
@@ -238,8 +243,8 @@ if(a==='open'){go(+b.dataset.no);return}
 if(a==='close'){st.cur=0;st.draft=null;render();return}
 if(!e)return;
 const d=draft(e);
-if(a==='w-'){d.w=Math.max(0,Math.round((+d.w-e.step)*100)/100);render()}
-if(a==='w+'){d.w=Math.round((+d.w+e.step)*100)/100;render()}
+if(a==='w-'){d.w=wstep(e,+d.w,-1);render()}
+if(a==='w+'){d.w=wstep(e,+d.w,1);render()}
 if(a==='r-'){d.r=Math.max(0,+d.r-1);render()}
 if(a==='r+'){d.r=+d.r+1;render()}
 if(a==='del'){x.sets.splice(+b.dataset.i,1);x.more=false;st.draft=null;render()}
